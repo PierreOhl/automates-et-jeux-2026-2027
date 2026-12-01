@@ -1,0 +1,456 @@
+
+\documentclass{article}
+% General document formatting
+\usepackage[margin=0.7in]{geometry}
+\usepackage[parfill]{parskip}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, urlcolor=blue, linkcolor=red]{hyperref}
+\usepackage[french]{babel}
+% Related to math
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+
+
+\input{macros.tex}
+
+
+\title{Automates et jeux: cours 2}
+\author{Pierre Ohlmann}
+
+\begin{document}
+ \maketitle
+
+
+ \section{Jeux d'accessibilité et attracteurs}
+
+ \subsection{Structure des jeux d'accessibilité}
+
+
+ \begin{definition}
+    Un \textbf{jeu d'accessibilité} est un jeu donné avec un ensemble de sommets $T$.
+    L'objectif (pour Eve) est d'atteindre $T$, c'est-à-dire que les chemins gagnants sont tous ceux qui visitent $T$.
+ \end{definition}
+ 
+Voici un exemple:
+
+\mypic{9}
+
+Ici, la région gagnante pour Eve est composée des trois sommets les plus à droite.
+
+
+\paragraph*{Charactérisation des régions gagnantes.}
+Soit $R$ un ensemble de sommets.
+On dit qu'un sommet $v$ est critique pour $R$ si $v \notin R$, et
+\begin{itemize}
+    \item $v$ est un sommet d'Eve ayant une arête vers $R$; ou
+    \item $v$ est un sommet d'Adam dont toutes les arêtes vont vers $R$.
+\end{itemize}
+
+\vskip1em
+On dit qu'un ensemble de sommet est \textbf{clos} s'il n'admet pas de sommet critique.
+
+\begin{lemme}\label{lem:complement-of-closed}
+    On considère un jeu d'accessibilité et un ensemble clos $R$ qui contient $T$.
+    Il existe une stratégie positionelle pour Adam qui gagne depuis tous les sommets de $\bar R$. (En particulier, $\bar R$ est contenu dans la région gagnante pour Adam.)
+\end{lemme}
+
+\begin{proof}
+    Considérons un sommet d'Adam $v$ dans le complémentaire $\bar R$ de $R$.
+    Comme $R$ est clos, $v$ n'est pas un sommet critique pour $R$.
+    Donc $v$ a une arête vers $\bar R$.
+    De la même manière, pour un sommet d'Eve dans $\bar R$, comme ce sommet n'est pas critique, toutes ses arêtes vont vers $\bar R$.
+
+    On considère une stratégie positionelle d'Adam $\tau$ obtenue en choisissant, pour chaque sommet $v \in \bar R$, une arête sortante vers $\bar R$.
+    On considère un chemin $\pi = (v_0,v_1)(v_1,v_2) \dots$ consistent avec $\tau$, et tel que $v_0 \in \bar R$.
+    On montre par induction que pour tout $i$, $v_i \in \bar R$; le cas de base est vérifié.
+
+    Soit $i \geq 0$ tel que $v_i \in \bar R$.
+    On a deux cas.
+    \begin{itemize}
+        \item Si $v_i \in V_\Eve$. Alors comme observé ci-dessus, toutes les arêtes sortantes de $v_i$ vont vers $\bar R$.
+        Donc $v_{i+1} \in \bar R$.
+        \item Si $v_i \in V_\Adam$. Alors comme $\pi$ est consistent avec $\tau$, on sait que $(v_i,v_{i+1})=\tau(v_i)$.
+        Ainsi, par définition de $\tau$, on a $v_{i+1} \in \bar R$.
+    \end{itemize}
+
+    On a donc montré que tout chemin consistent avec $\tau$ reste dans le complémentaire de $R$. Comme $T$ est contenu dans $R$, un tel chemin ne peut pas visiter $T$, et donc il est gagnant pour Adam.
+\end{proof}
+
+\begin{lemme}\label{lem:winning-region-closed}
+    Dans un jeu d'accessibilité, la région gagnante d'Eve est un ensemble clos qui contient $T$.
+\end{lemme}
+
+\begin{proof}
+    Soit $W$ la région gagnante d'Eve.
+    Clairement, $T \subseteq W$.
+    On montre que $W$ est clos, c'est-à-dire qu'il n'y a pas de sommet critique.
+
+    Soit $v \notin W$.
+    \begin{itemize}
+        \item Si $v$ est un sommet d'Eve.
+        Alors $v$ n'a pas d'arête vers $W$, sinon $v$ serait gagnant: on pourrait appliquer la stratégie qui utilise cette arête puis gagne à l'intérieur de $W$.
+        \item Si $v$ est un sommet d'Adam.
+        Alors $v$ a une arête vers $\bar W$, sinon $v$ serait gagnant avec un argument similaire.
+    \end{itemize}
+    Ainsi $W$ est clos.
+\end{proof}
+
+\begin{lemme}\label{lem:intersections-de-clos}
+    Considérons une famille d'ensembles clos.
+    Alors leur intersection est un ensemble clos.
+\end{lemme}
+
+\begin{proof}
+    Soit $(R_i)_{i \in I}$ la famille d'ensembles clos, et soit $R$ leur intersection.
+    Pour montrer que $R$ est clos, on prend un sommet $v \notin R$, et on montre par l'absure qu'il ne peut pas être critique.
+
+    \begin{itemize}
+        \item Si $v \in V_\Eve$ et $v$ est critique, alors $v$ a une arête vers $R$. Comme $v \notin R$, il existe $i$ tel que $v \notin R_i$.
+        Ainsi, $v \notin R_i$ et $v$ a une arête vers $R \subseteq R_i$, donc $v$ est critique pour $R_i$, ce qui contredit que $R_i$ est clos.
+        \item Similairement, supposons $v \in V_\Adam$ et $v$ critique.
+        Alors $v \notin R_i$ pour un certain $i \in I$ et $v$ a toutes ses arêtes vers $R \subseteq R_i$, absurde. \qedhere
+    \end{itemize}
+\end{proof}
+
+On déduit des trois lemmes précédent le théorème de caractérisation des régions gagnantes.
+
+\begin{theorem}
+    Dans un jeu d'accessibilité, la région gagnante pour Eve est le plus petit ensemble clos qui contient $T$.
+\end{theorem}
+
+\begin{proof}
+    Soit $R$ le plus petit ensemble clos qui contient $T$, c'est-à-dire que $R$ est l'intersection de tous les ensembles clos qui contiennent $T$ (bien défini grâce à Lemme~\ref{lem:intersections-de-clos}).
+    Il y a deux inclusions à montrer.
+
+    \emph{1) Les sommets de $\bar R$ sont gagnants pour Adam.} Cela vient directement de Lemme~\ref{lem:complement-of-closed}.
+
+    \emph{2) Les sommets de $R$ sont gagnants pour Eve.} Soit $W$ la région gagnante pour Eve.
+    D'après Lemme~\ref{lem:winning-region-closed}, $W$ est un ensemble clos qui contient $T$, et donc $R \subseteq W$ par définition de $R$.
+\end{proof}
+
+\begin{rem}
+    On peut reformuler cela en terme de points fixes.
+    Considérons l'opérateur $\P(V) \xrightarrow{F} \P(V)$ qui ajoute à un ensemble tous les sommets critiques correspondants ainsi que les sommets de $T$.
+    Alors un ensemble est clos si et seulement si c'est un point fixe de l'opérateur $F$.
+    Il est facile de voir que $F$ est monotone et donc $F$ admet un plus petit point fixe par le théorème de Knaster-Tarski.
+
+    On obtient donc un algorithme de calcul de plus petit point fixe en calculant $F(\varnothing), F(F(\varnothing)),$ etc jusqu'à obtenir un point fixe.
+    Cela est essentiellement l'algorithme qui suit.
+\end{rem}
+
+\subsection{Résolution algorithmique}
+
+Considérons l'algorithme suivant.
+
+\begin{algorithm}
+   % \caption{Algorithme naïf pour jeux d'accessibilité}
+    \begin{algorithmic}[1]
+    
+    \Procedure{Solve}{$G,T$} 
+        \State $R \gets T$
+        \While{$R$ n'est pas clos}
+            \State choisir $v$ un sommet critique
+            \State $R \gets R \cup \{v\}$
+        \EndWhile
+        \Return $R$
+    \EndProcedure
+    
+    \end{algorithmic}
+    \end{algorithm}
+
+    \paragraph*{Correction.} Montrons que l'algorithme calcule correctement la région gagnante pour Eve.
+    On considère une execution de l'algorithme.
+    Soit $k$ le nombre d'itérations de la bouche while.
+    Soient $v_1,v_2,\dots,v_k$ les sommets choisis à chaque itération, de sorte que les ensembles $R$ construits par l'algorithme sont $R_0,R_1,\dots,R_k$ avec $R_i = T \cup \{v_1,\dots,v_i\}$.
+    
+    On veut montrer que $R_k$ est la région gagnante pour Eve.
+    D'abord, notons que $R_k$ est clos (car on n'est pas rentré dans le  while à la dernière étape) et donc $\bar R_k$ est gagnant pour Adam (Lemme~\ref{lem:complement-of-closed}).
+    
+    Il s'agit donc de montrer que les sommets de $R_k$ sont gagnants pour Eve.
+    On cherche donc à définir une stratégie positionelle $\sigma$ pour Eve sur $R_k$.
+
+    Soit $v$ un sommet d'Eve dans $R_k$.
+    Si $v \in T$, il n'y a rien à faire (formellement, cela veut dire que la stratégie $\sigma$ peut-être définie arbitrairement sur $v$).
+    Donc on suppose $v \notin T$, et donc $v=v_i$ pour un certain $i$, c'est-à-dire que $v$ est ajouté à $R$ à la $i$-ème étape de l'algorithme.
+    Comme $v$ est un sommet d'Eve et que $v$ est critique pour $R_{i-1}$, on a une arête de $v$ vers $R_{i_1}$; on choisit une telle arête pour $\sigma(v)$.
+    De la même manière, si $v$ est un sommet d'Adam dans $R_k$ et que $v \notin T$, c'est-à-dire que $v=v_{i}$ pour un certain $i$, alors toutes les arêtes sortantes de $v$ vont vers $R_{i-1}$.
+    
+    On montre maintenant que $\sigma$ est gagnante pour Eve.
+    Soit $\pi$ un chemin depuis $R_k$ qui est consistent avec $\sigma$, on veut montrer que $\pi$ visite $T=R_0$.
+    On montre qu'à chaque fois que $\pi$ visite un sommet de la forme $v_i$, alors le prochain sommet de $\pi$ appartient à $R_{i-1}$, c'est-à-dire qu'il est soit de la forme $v_j$ avec $j<i$ ou bien il appartient à $T$.
+    Cela montre bien le résultat voulu: après au plus $k$ étapes, le chemin aura visité $T$.
+
+    Supposons donc que le chemin visite un sommet $v_i$.
+    \begin{itemize}
+        \item Si $v_i \in V_\Eve$. Alors par définition de $\sigma$, et vu que $\pi$ est consistent avec $\sigma$, on a bien que le prochain sommet est dans $R_{i-1}$.
+        \item Si $v_i \in V_\Adam$. Alors toutes les arêtes sortantes de $v_i$ vont vers $R_{i-1}$, et donc le prochain sommet de $\sigma$ est dans $R_{i-1}$.
+    \end{itemize}
+
+    On conclut que $\sigma$ est bien gagnante pour Eve depuis $R_k$, et donc l'algorithme est correct.
+    En particulier, en combinaison avec Lemme~\ref{lem:complement-of-closed} cela prouve le résultat suivant.
+
+    \begin{theorem}\label{thm:accessibilite-positionel}
+        Dans un jeu d'accessibilité, chaque joueur admet une stratégie positionelle qui gagne depuis tous les sommets de sa région gagnante.
+    \end{theorem}
+
+    \begin{rem}
+        L'analyse ci-dessus montre aussi que dans un jeu de taille $n$, depuis sa région gagnante, Eve peut atteindre l'objectif en au plus $n$ étapes.
+    \end{rem}
+
+    \paragraph*{Complexité.}
+    Étudions désormais la complexité de l'algorithme, pour un jeu ayant $n$ sommets et $m$ arêtes.
+    On a les deux observations suivantes.
+    \begin{itemize}
+        \item Il y a au plus $n$ passages dans la boucle while, car à chaque fois on ajoute un sommet à $R$.
+        \item Chaque passage dans la boucle while demande $O(m)$ étapes, car il faut checker, pour chaque sommet de $\bar R$, s'il est critique (ce qui demande de regarder toutes ses arêtes sortantes).
+    \end{itemize}
+    Ainsi, dans le pire des cas, l'algorithme fera $O(mn)$ étapes.
+
+    Proposons une implémentation plus efficace du même algorithme.
+    L'idée est que, à chaque fois qu'un sommet est ajouté à $R$, on inspecte ses prédécesseurs et l'on se demande s'ils doivent être ajoutés à $R$.
+    Celà conduit à stocker et mettre à jour, pour chaque sommet d'Adam, combien d'arêtes vont vers $\bar R$.
+    On appelle degré de $v$ son nombre d'arête sortantes, noté $\deg(v)$.
+
+    \begin{algorithm}
+        % \caption{Algorithme naïf pour jeux d'accessibilité}
+         \begin{algorithmic}[1]
+         
+         \Procedure{Solve}{$G,T$}
+             \State $R \gets 0$
+             \State $Q \gets T$ \Comment{$Q$ contient les sommets qu'il faudra ajouter à $R$}
+             \State pour chaque sommet $v \in V_\Adam$, $\cnt[v] \gets \deg(v)$ \Comment{Initialisation des décomptes}
+             \While{$Q \neq \varnothing$}
+                 \State $v \gets \mathrm{pop}(Q)$
+                 \State $R \gets R \cup \{v\}$
+                 \For{each $u$ precesseur de $v$} \Comment{On inspecte les prédécesseurs}
+                    \If{$u \in V_\Eve$}
+                        \State $Q \gets Q \cup \{u\}$
+                    \Else
+                        \State $\cnt[u] \gets \cnt[u]-1$ \Comment{Pour les prédécesseurs appartenant à Adam, on décrémente le nombre d'arêtes vers $\bar R$}
+                        \If{$\cnt[u]=0$}
+                            $Q \gets Q \cup \{u\}$ \Comment{Si plus aucune arête vers $\bar R$, on peut ajouter le sommet à $Q$}
+                        \EndIf
+                    \EndIf
+
+                 \EndFor
+             \EndWhile
+             \Return $R$
+         \EndProcedure
+         
+         \end{algorithmic}
+         \end{algorithm}
+
+Pour l'analyse de la complexité, on remarque que chaque arête $(u,v)$ est considérée une seule fois (à la ligne 8), et donc la complexité est $O(m)$.
+
+\subsection{Attracteurs et pièges}
+
+On donne maintenant un peu de vocabulaire, qui va nous permettre de réutiliser les résultats de cette section (jeux d'accessibilité) dans d'autres types de jeux, et aussi d'aller un peu plus loin avec les pièges.
+
+\begin{definition}
+    Soit $G$ un jeu (avec un objectif quelconque) et $T$ un ensemble de sommets.
+    L'\textbf{attracteur pour Eve vers T (dans G)} est la région gagnante du jeu d'accessibilité obtenu en remplaçant l'objectif par l'accessibilité de $T$.
+    On le note $\Attr_\Eve(T)$, ou bien $\Attr_\Eve^G(T)$ (quand cela est pertinent).
+    L'attracteur pour Adam vers $T$ est défini et noté de manière analogue.
+\end{definition}
+
+On sait donc qu'il existe un algorithme en temps linéaire $O(m)$ pour calculer les attracteurs.
+On sait aussi qu'il y a des stratégies positionelles pour atteindre la cible $T$ depuis l'attracteur (Théorème~\ref{thm:accessibilite-positionel}).
+
+\begin{definition}
+    Un piège pour Eve dans un jeu est un ensemble de sommets $P$ où Eve est piégée:
+    \begin{itemize}
+        \item pour tout sommet d'Eve dans $P$, toutes les arêtes sortantes vont vers $P$; et
+        \item pour tout sommet d'Adam dans $P$ il y a une arête sortante vers $P$.
+    \end{itemize}
+    Comme d'habitude, on définit un piège pour Adam de manière analogue, en inversant le rôle des deux joueurs.
+\end{definition}
+
+Dans le Lemme~\ref{lem:complement-of-closed}, on a en fait observé que le complementaire d'un ensemble clos (par exemple un attracteur) est un piège.
+On énonce maintenant ce résultat.
+
+\begin{lemme}\label{lem:compl-attr-piege}
+    Le complémentaire d'un attracteur pour Eve est un piège pour Eve.
+\end{lemme}
+
+\begin{proof}
+    Soit $A = \Attr_\Eve(T)$ un attracteur.
+    Soit $P=\bar A$; on montre que $P$ est un piège pour Eve.
+    Soit $v \in P$.
+    \begin{itemize}
+        \item Si $v \in V_\Eve$ alors $v$ ne peut pas avoir d'arête vers $A$ sinon il serait dans l'attracteur.
+        Donc toutes les arêtes sortantes de $v$ vont vers $P$.
+        \item Si $v \in V_\Adam$ alors $v$ ne peut pas avoir toutes ses arêtes vers $A$ sinon il serait dans l'attracteur.
+        Donc $v$ a une arête sortante vers $P$.\qedhere
+    \end{itemize}
+\end{proof}
+
+En particulier, quand on a un piège, Adam peut forcer le jeu à rester dans $P$ (et même avec une stratégie positionelle), ce qui est aussi utilisé dans la preuve du Lemme~\ref{lem:complement-of-closed}.
+On va énoncer ci-dessous un résultat plus général, qui va nous servir à plusieurs reprises.
+On dit qu'un objectif $O$ est prefixe-clos si l'on peut ajouter un préfixe fini à un chemin de l'objectif sans en sortir: pour tout chemin $\pi$ et pour tout suffixe $\pi'$ de $\pi$,
+\[
+    \pi' \in O \implies \pi \in O.
+\]
+Par exemple, un objectif d'accessibilite est préfixe-clos.
+En fait, il se trouve que les objectifs que nous étudierons dans la suite du cours seront aussi préfixe-clos.
+
+\begin{lemme}\label{lem:pieges-et-regions-gagnantes}
+    Soit $G$ un jeu avec un objectif préfixe-clos, et soit $P$ un piège pour Eve.
+    On suppose que $\bar P$ est inclus dans la région gagnante pour Eve dans $G$.
+    Soit $G'$ le jeu obtenu en restreignant $G$ à $P$.
+    Alors les régions gagnantes pour Adam dans $G$ et dans $G'$ coïncident.
+\end{lemme}
+
+Voilà une représentation des implications montrées par le lemme.
+
+\mypic{10}
+
+L'intuition derrière ce lemme est la suivante.
+La différence entre jouer dans $G$ et jouer dans $G'$, à partir d'un sommet de $P$, est que dans $G$, l'un ou l'autre des joueurs pourrait avoir envie de sortir de $P$ (c'est-à-dire, prendre une arête vers $\bar P$).
+Or on a les deux observations suivantes:
+\begin{itemize}
+    \item Eve ne peut pas sortir de $P$ car une telle arête n'existe pas, vu que $P$ est un piège pour Eve.
+    \item Adam n'a jamais d'intérêt à sortir de $P$ car Eve gagne depuis $\bar P$, et l'objectif est préfixe-clos.
+\end{itemize}
+Ainsi, les régions gagnantes dans $G$ (intersectées avec $P$) coincident avec celles de $G'$.
+La preuve ci-dessous présente ces mêmes idées dans un langage un peu plus formel.
+
+\begin{proof}
+    Notons $E$ et $A$ les régions gagnantes d'Eve dans $G'$.
+    Comme on sait déjà qu'Eve gagne depuis $\bar P$ dans $G$, il s'agit de montrer qu'Eve gagne depuis $E$ dans $G$, et qu'Adam gagne depuis $A$ dans $G$.
+
+    \emph{Eve gagne depuis $E$ dans $G$.} Soient $\sigma'$ et $\bar \sigma$ des stratégies pour Eve telle que $\sigma'$ est gagnante depuis $E$ dans $G'$ et $\bar \sigma$ est gagnante depuis $\bar P$ dans $G$.
+    On considère la stratégie $\sigma$ suivante: dans $G'$ on joue selon $\sigma'$ et dès que $\bar P$ est atteint on joue selon $\bar \sigma$.\footnote{Cette définition est imprécise. Exercice: la clarifier.}
+
+    On montre que cette stratégie gagne depuis $E$ dans $G$.
+    Soit $\pi$ un chemin consistent avec $\sigma$.
+    Le but est de montrer que $\pi$ satisfait l'objectif.
+    \begin{itemize}
+        \item Si tous les sommets de $\pi$ sont contenus dans $P$ alors $\pi$ est consistent avec $\sigma'$, donc gagnant.
+        \item Sinon, on a un sommet qui atteint $\bar P$, et donc $\pi$ a un suffixe qui démarre en $\bar P$, et par définition de $\sigma$, ce suffixe est consistent avec $\bar \sigma$.
+        Comme $\bar \sigma$ est gagnante à partir de $\bar P$, ce suffixe appartient à l'objectif, et comme l'objectif est préfixe-clos, $\pi$ appartient à l'objectif.
+    \end{itemize}
+    
+    \vskip1em
+
+    \emph{Adam gagne depuis $A$ dans $G$.}
+    Soit $\tau'$ une stratégie gagnante pour Adam depuis $A$ dans $G'$.
+    On montre que $\tau'$ définit aussi une stratégie gagnante depuis $A$ dans le jeu $G$; formellement on appelle $\tau$ une stratégie qui étend $\tau'$ à tout $G$.
+    Soit $\pi$ un chemin à partir de $A$ dans $G$ consistent avec $\tau$.
+    
+    On montre quer $\pi$ ne sort jamais de $G'$, et donc $\pi$ est consistent avec $\tau'$ et donc gagnant.
+    Depuis un sommet d'Eve, on ne sort pas de $G'$ car $P$ est un piège pour Eve, donc les arêtes sortantes d'un sommet d'Eve dans $P$ vont vers $P$.
+    Depuis un sommet d'Adam, on ne sort pas de $G'$ car on suit la stratégie $\tau'$ qui reste dans $G'$ par définition.
+\end{proof}
+
+
+
+\section{Jeux de Büchi}
+
+
+\begin{definition}
+    Un \textbf{jeu de Büchi} est un jeu donné avec un ensemble de sommets $B$, où l'objectif est de voir $B$ infiniment souvent.
+\end{definition}
+
+En d'autres termes, les chemins gagnants sont ceux qui visitent l'ensemble $B$ une nombre infini de fois.
+Notons que les jeux de Büchi sont préfixe-clos: ajouter un préfixe fini à un chemin qui voit infiniment souvent $B$ donne bien un chemin qui voit infiniment souvent $B$.
+Inversement, l'objectif d'Adam (c'est-à-dire le complémentaire) est lui aussi préfixe-clos: ajouter un préfixe fini à un chemin qui voit finiment souvent $B$ donne un chemin qui voit finiment souvent~$B$.
+
+Voilà un exemple:
+
+\mypic{11}
+
+
+Pour décomposer (et résoudre) les jeux de Büchi, on se concentre sur l'adversaire.
+Le lemme clé est le suivant, qui donne une dichotomie.
+
+\begin{lemme}\label{lem:cle-buchi}
+    On considère un jeu de Büchi, et on note $S$ l'ensemble des sommets où Adam peut garantir de ne jamais voir $B$. (En d'autres termes, $S$ est le complémentaire de l'attracteur pour Eve vers $B$.)
+    Alors:
+    \begin{itemize}
+        \item il existe une stratégie positionelle pour Adam lui permettant de gagner depuis $S$; et
+        \item si $S$ est vide, alors Eve gagne le jeu de Büchi depuis tous les sommets.
+    \end{itemize}
+\end{lemme}
+
+\begin{proof}
+    On prouve d'abord le premier point.
+    On considère la stratégie positionelle pour Adam dans le jeu d'accessibilité pour Eve vers $B$; celle-ci garantit de ne jamais visiter $B$ et donc en particulier, elle gagne dans le jeu de Büchi ($B$ est vu 0 fois, et donc n'est pas vu infiniment souvent).
+
+    On montre maintenant le 2ème point: supposons que $S$ est vide, c'est-à-dire qu'Eve a une stratégie positionelle lui permettant d'atteindre $B$ depuis n'importe quel sommet.
+    Alors en jouant cette stratégie, Eve atteint $B$ infiniment souvent, et donc gagne le jeu de Büchi.
+\end{proof}
+
+La 2ème idée permettant de décomposer les jeux de Büchi, et d'observer que, comme l'objectif d'Adam est préfixe clos, on a le résultat suivant.
+
+\begin{lemme}\label{lem:attr-buchi}
+    On considère un jeu de Büchi, et un ensemble $S$ de sommets qui sont gagnants pour Adam.
+    Alors les sommets de $\Attr_{\Adam}(S)$ sont aussi gagnants pour Adam.
+\end{lemme}
+
+On ommet la preuve car elle est immédiate.
+En combinant ces deux idées, on obtient l'algorithme récursif suivant.
+
+\begin{algorithm}
+    
+    \begin{algorithmic}[1]
+     
+        
+
+     \Procedure{Solve}{$G$}
+         \State $S \gets \bar{\Attr_\Eve(B)}$ \Comment{$S$ est l'ensemble à partir desquels Adam garantie qu'on ne voit aucun $B$}
+         \If{$S = \varnothing$}
+            \Return $G$
+         \Else
+            \State $A = \Attr_\Adam(S)$
+            \State $G' = G \setminus A$
+            \State \Return \textsc{Solve($G'$)} \Comment{On résout recursivement $G'$}
+         \EndIf
+
+     \EndProcedure
+     
+     \end{algorithmic}
+\end{algorithm}
+
+Comme précédemment on note $n$ le nombre de sommets et $m$ le nombre d'arêtes.
+
+\begin{theorem}\label{thm:main-buchi}
+    L'algorithme ci-dessus s'exécute en temps $O(nm)$ et renvoit la région gagnante pour Eve dans $G$.
+\end{theorem}
+
+\begin{proof}
+    %Soit $k$ le nombre d'appels récursifs dans l'exécution de l'algorithme.
+    On note $G_0=G$, et pour tout $i \geq 0$ on pose $S_i = \bar{\Attr_\Eve^{G_i}(B)}$ et $A_i = \Attr_\Adam^{G_i}(S_i)$ et $G_{i+1}=G_i \setminus A_i$ (comme dans l'algorithme).
+    Notons que pour tout $i$ on a $G_{i+1} \subseteq G_{i}$, et si $S_i \neq \varnothing$ alors comme $A_i \supseteq S_i$ cette inclusion est stricte.
+    Ainsi, après au plus $n$ appels récursifs, on doit avoir $S_i=\varnothing$ et donc l'algorithme s'arête.
+    Chaque appel récursif s'execute en temps $O(m)$ car il calcule deux attracteurs, et donc la complexité de l'algorithme est en~$O(nm)$.
+
+    Soit $k$ le nombre total d'appels récursifs, c'est-à-dire que $S_k = \varnothing$ et l'algorithme renvoie $G_k$.
+    On note $R$ l'ensemble des sommets de $G_k$.
+    On justifie maintenant que $R$ est la région gagnante pour Eve dans le jeu initial $G_0$.
+    On montre par induction inversée sur $i \in \{0,1,\dots,k\}$ que $R$ est la région gagnante pour Eve dans $G_i$; le cas de base $i=k$ est donc bien vérifié.
+
+    Soit $i \in \{0,1,\dots,k-1\}$; on suppose que $R$ est la région gagnante pour Eve dans $G_{i+1}$.
+    Grâce au Lemme~\ref{lem:cle-buchi}, on sait que $S_i$ est gagnant pour Eve dans $G_i$, et grâce au Lemme~\ref{lem:attr-buchi}, on sait que $A_i$ est gagnant pour Eve dans $G_i$.
+
+    Comme $A_i$ est un attracteur pour Adam dans $G_i$, son complémentaire dans $G_i$, c'est-à-dire $G_{i+1}$, est un piège pour Adam.
+    La figure résume tout cela:
+
+    \mypic{12}
+
+    Ainsi, d'après le Lemme~\ref{lem:pieges-et-regions-gagnantes} (avec le rôle des joueurs inversés), on sait que la région gagnante pour Eve dans $G_i$ est la même que dans $G_{i+1}$, et donc c'est bien $R$, ce qui conclut l'induction.
+
+    En appliquant le résultat à $G_0=G$, on conclut que l'ensemble renvoyé par l'algorithme, c'est-à-dire $R$, est bien la région gagnante pour Eve dans $G$.
+\end{proof}
+
+
+\begin{theorem}
+    Dans un jeu de Büchi, chaque joueur admet une stratégie positionelle qui gagne depuis tous les sommets de sa région gagnante.
+\end{theorem}
+
+\begin{proof}
+    Les stratégies d'attracteurs, et de sécurité (c'est-à-dire, dans les compléments d'attracteurs) sont positionelles; toutes les stratégies construites dans les lemmes utilisés pour prouver le Théorème~\ref{thm:main-buchi} sont donc positionelles.
+\end{proof}
+
+\end{document}
