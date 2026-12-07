@@ -1,0 +1,113 @@
+
+\documentclass{article}
+% General document formatting
+\usepackage[margin=0.7in]{geometry}
+\usepackage[parfill]{parskip}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, urlcolor=blue, linkcolor=red]{hyperref}
+\usepackage[french]{babel}
+% Related to math
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+
+
+\input{macros.tex}
+
+
+\title{Automates et jeux: cours 3}
+\author{Pierre Ohlmann}
+
+\begin{document}
+ \maketitle
+
+
+ \section{Jeux de parité}
+
+ \begin{definition}
+    Un jeu de parité est un jeu dont les sommets ou les arêtes sont étiquetés par des entiers appelés priorités.
+    L'objectif est l'ensemble des chemins tels que le plus grand entier apparaissant infiniment souvent est pair.
+ \end{definition}
+
+Dans cet exemple, la région gagnante pour Eve est donnée par les 3 sommets les plus à gauche:
+
+%\mypic{13}
+
+\begin{rem}
+    On peut passer facilement d'un jeu de parité étiqueté sur les sommets ou les arêtes:
+
+    %\mypic{14}
+\end{rem}
+
+\subsection{Algorithme de Zielonka}
+
+On suppose que $G$ est un jeu de parité étiqueté sur les sommets, et que la plus haute priorité, $d$, est paire.
+On considère l'algorithme de Zielonka, qui est le suivant.
+
+
+\begin{algorithm}
+    
+    \begin{algorithmic}[1]
+     
+        
+     \Procedure{SolvePair}{$G,d$}
+        \If{$d=0$ or $G=\varnothing$}
+            \Return $G$
+        \EndIf
+         \State $A \gets {\Attr_\Eve(d)}$
+         \State $G' \gets G \setminus A$
+         \State $W'_{\Adam} = $ \textsc{SolveImpair}$(G',d-1)$ 
+         \If{$W'_{\Adam} = \varnothing$}
+            \Return $G$
+         \Else
+            \State $B = \Attr_\Adam(W'_\Adam)$
+            \State $G'' = G \setminus B$
+            \State \Return \textsc{SolvePair($G'',d$)}
+         \EndIf
+
+     \EndProcedure
+     
+     \end{algorithmic}
+\end{algorithm}
+
+La procédure \textsc{SolveImpair} est définie de manière analogue en échangeant le rôle des deux joueurs.
+
+En toutes lettres:
+
+%\mypic{15}
+
+\begin{theorem}
+    Soit $G$ un jeu de parité dont la priorité la plus grande est $d$.
+    Si $d$ est pair alors la procédure \textsc{SolvePair}$(G,d)$ termine et renvoit la région gagnante pour Eve.
+    Si $d$ est impair alors la préocédure \textsc{SolveImpair}$(G,d)$ termine et renvoit la région gagnante pour Adam.
+\end{theorem}
+
+\begin{proof}
+    On montre le résultat par induction sur $d$.
+    Le cas de base $d=0$ est trivial.
+    Supposons le résultat connu pour $d-1$, et on le montre pour $d$.
+    On traite le cas où $d$ est pair, l'autre cas est analogue.
+    On sait donc que \textsc{SolveImpair}$(G',d-1)$ renvoit bien la région gagnante pour Adam dans $G'$.
+
+    On montre le résultat (pour $d$ donné) par une induction interne sur la taille $n$ du jeu $G$.
+    Si $n=0$ alors l'algorithme s'arête immédiatement et il est correct.
+    On suppose donc $n>0$ et on suppose que l'algorithme s'execute correctement sur les jeux de taille plus petite que $n$.
+
+    Soient $A, G'$ et $W'_\Adam$ définis comme dans l'algorithme; on sait par induction que $W'_\Adam$ est la région gagnante pour Adam dans $G'$.
+
+    \begin{itemize}
+        \item Si $W'_\Adam$ est vide. Alors l'algorithme retourne $G$; il faut donc montrer qu'Eve gagne depuis tous les sommets du jeu.
+        \item Si $W'_\Adam$ est non vide.
+        Soient $B$ et $G''$ définis comme dans l'algorithme.
+        Comme $G''$ est de taille $<n$ (car $B$ est non vide), on sait par induction que \textsc{SolvePair}$(G'',d)$ est bien la région gagnante pour Eve dans $G''$.
+        
+        Par définition, Adam gagne depuis $W'_\Adam$ dans $G'$.
+        Comme $G'$ est un piège pour Eve, Adam gagne aussi depuis $W'_\Adam$ dans $G$.
+        Par définition de $B$, Adam gagne donc depuis $B$ dans $G$.
+        Comme 
+    \end{itemize}
+
+\end{proof}
+
+\end{document}
