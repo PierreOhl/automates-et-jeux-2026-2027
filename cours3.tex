@@ -32,12 +32,12 @@
 
 Dans cet exemple, la région gagnante pour Eve est donnée par les 3 sommets les plus à gauche:
 
-%\mypic{13}
+\mypic{13}
 
 \begin{rem}
     On peut passer facilement d'un jeu de parité étiqueté sur les sommets ou les arêtes:
 
-    %\mypic{14}
+    \mypic{14}
 \end{rem}
 
 \subsection{Algorithme de Zielonka}
@@ -75,7 +75,7 @@ La procédure \textsc{SolveImpair} est définie de manière analogue en échange
 
 En toutes lettres:
 
-%\mypic{15}
+\mypic{15}
 
 \begin{theorem}
     Soit $G$ un jeu de parité dont la priorité la plus grande est $d$.
@@ -94,20 +94,84 @@ En toutes lettres:
     Si $n=0$ alors l'algorithme s'arête immédiatement et il est correct.
     On suppose donc $n>0$ et on suppose que l'algorithme s'execute correctement sur les jeux de taille plus petite que $n$.
 
-    Soient $A, G'$ et $W'_\Adam$ définis comme dans l'algorithme; on sait par induction que $W'_\Adam$ est la région gagnante pour Adam dans $G'$.
+    Soient $A, G'$ et $W'_\Adam$ définis comme dans l'algorithme; on sait par induction (externe) que $W'_\Adam$ est la région gagnante pour Adam dans $G'$.
 
     \begin{itemize}
         \item Si $W'_\Adam$ est vide. Alors l'algorithme retourne $G$; il faut donc montrer qu'Eve gagne depuis tous les sommets du jeu.
+        En effet, Eve utilise la stratégie $\sigma$ suivante: depuis $A$, on utilise la stratégie d'attracteur pour atteindre un $d$, et depuis $G'$, on joue une stratégie $\sigma'$ gagnante dans $G'$.
+
+        Montrons que $\sigma$ est gagnante.
+        Soit $\pi$ un chemin consistant avec $\sigma$.
+        \begin{itemize}
+            \item Supposons d'abord que $\pi$ visite infiniment souvent $A$.
+            Alors à chaque fois que $A$ est visité, on va voir la priorité $d$ (qui est la plus grande) et donc la plus grande priorité vue infiniment souvent est $d$, qui est paire, donc le chemin satisfait bien l'objectif.
+            \item Sinon, $\pi$ ne visite $A$ qu'un nombre fini de fois, donc à partir d'un moment, $\pi$ reste dans $G'$.
+            Alors un suffixe de $\pi$ est consistant avec $\sigma'$, et on conclut car $\sigma'$ est gagnante et que l'objectif est clos par ajout de préfixe.
+        \end{itemize}
+        
+
+        \vskip1em
         \item Si $W'_\Adam$ est non vide.
         Soient $B$ et $G''$ définis comme dans l'algorithme.
-        Comme $G''$ est de taille $<n$ (car $B$ est non vide), on sait par induction que \textsc{SolvePair}$(G'',d)$ est bien la région gagnante pour Eve dans $G''$.
+        Comme $G''$ est de taille $<n$ (car $B$ est non vide), on sait par induction que $W=$\textsc{SolvePair}$(G'',d)$ est bien la région gagnante pour Eve dans $G''$.
+        On cherche à montrer que $W$ est aussi la région gagnante pour Eve dans $G$.
         
         Par définition, Adam gagne depuis $W'_\Adam$ dans $G'$.
         Comme $G'$ est un piège pour Eve, Adam gagne aussi depuis $W'_\Adam$ dans $G$.
         Par définition de $B$, Adam gagne donc depuis $B$ dans $G$.
-        Comme 
+        Comme $B$ est un attracteur pour Adam, on sait donc (Lemme 4 dans cours 2) que $\bar B$ est un piège pour Adam dans $G$.
+        Le Lemme 5 du cours 2 nous dit donc que les régions gagnantes pour Eve dans $G$ et $G''$ coïcident, ce qu'il fallait démontrer.\qedhere
     \end{itemize}
-
 \end{proof}
 
+Notons de surcroît que la preuve précédente construit uniquement des stratégies d'attracteurs, qui sont donc positionelles.
+On en déduit le résultat fondamental suivant.
+
+\begin{theorem}\label{thm:positionalite-parite}
+    Dans un jeu de parité, les deux joueurs ont des stratégies positionelles qui gagnent depuis leurs régions gagnantes respectives.
+\end{theorem}
+
+
+
+\subsection{Complexité}
+
+On considère un jeu de parité avec $n$ sommets et $d$ priorités.
+Le coût de l'algorithme de Zielonka vérifie
+\[
+    C(n,d) \leq C(n,d-1) + C(n-1,d),
+\]
+ce qui donne une borne supérieure exponentielle.
+Il existe des constructions de jeu de parité telles que l'algorithme s'execute en temps exponentiel.
+
+Montrons le résultat suivant.
+
+\begin{theorem}
+    Le problème de résolution des jeux de parité (étant donné un jeu et un sommet initial, décider si Eve gagne), appartient à $\NP \cap \coNP$.
+\end{theorem}
+
+\begin{proof}
+    Montrons que le problème appartient à $\NP$.
+    D'après Théorème~\ref{thm:positionalite-parite}, il suffit de montrer que l'on peut vérifier un temps polynomial si une stratégie positionelles pour Eve donnée en entrée est gagnante depuis un sommet donné. (La stratégie positionelle donne donc un certificat qui prouve que le problème est dans NP.)
+
+    Fixons une stratégie positionelle $\sigma$.
+    Le graphe $G_\sigma$ de $\sigma$ est le graphe obtenu à partir du graphe du jeu en ne gardant, pour chaque sommet d'Eve $v$, que l'arête sortante $\sigma(v)$ (pour les sommets d'Adam, on garde toutes les arêtes sortantes).
+
+    Observons que $\sigma$ est gagnante depuis $v$ si et seulement si pour chaque cycle accessible depuis $v$ dans $G_\sigma$, la priorité maximale apparaissant sur ce cycle est pair.
+    En effet, si $\sigma$ est gagnante alors $G_\sigma$ ne peut pas avoir de cycle accessible donc la priorité maximale est impaire car cela donnerait un chemin consistent avec $\sigma$ qui ne satisfait pas l'objectif.
+    Réciproquement, si tous les cycles sont de priorité maximale paire, alors on peut décomposer un chemin consistent avec $\sigma$ en un préfixe suivi d'une concaténation de cycles, ce qui montre que la priorité la plus grande apparaissant infiniment souvent dans $\sigma$ est paire et donc $\sigma$ est gagnante.
+
+    Ainsi, il suffit de vérifier si dans un graphe, tous les cycles accessibles depuis un sommet donné ont leur plus grande priorité qui est paire.
+    Pour déterminer cela en temps polynomial, on peut par exemple vérifier, pour chaque sommet $v$ de priorité impaire $k$, s'il existe un cycle contenant $v$ dans le graphe auquel on a enlevé les sommets de priorité $<k$. Ainsi, le problème est bien dans $\NP$.
+
+    Pour montrer que le problème est aussi dans $\coNP$, on montre, de manière analogue, que les stratégies positionelles pour Adam peuvent être verifiées en temps polynomial.
+\end{proof}
+
+\paragraph*{Historique.}
+Les jeux de parité (souvent infinis) ont été introduit au début des années 1990 pour l'étude des automates d'arbres infinis.
+Les jeux de parité finis ont gagné en popularité dans le milieu des années 1990 car il a été montré que leur résolution est équivalente au problème du model-checking pour le $\mu$-calcul modal.
+Fin des années 1990, on a l'algorithme de Zielonka (très efficace en pratique, mais exponentiel en théorie).
+
+Après plusieurs décénies de recherche sur ces jeux, un algorithme en temps quasipolynomial $O(n^{\log n})$ a été découvert en 2017.
+Plusieurs autres algorithmes quasipolynomiaux ont été découverts depuis, mais toujours pas d'algorithme en temps polynomial.
+Très récemment (novembre 2026), OpenAI a annoncé un algorithme en temps polynomial découvert par une intelligence artificielle.
 \end{document}
